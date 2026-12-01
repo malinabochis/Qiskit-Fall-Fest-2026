@@ -1,0 +1,99 @@
+Qiskit Fall Fest PNC 2026 - Project Submission
+Project Title: Noise-Aware GRAPE: Quantum Optimal Control for NISQ Hardware
+Name: Bochiș Mălina-Maria
+Participation Mode: Online
+
+-------------------------------------------------------------------------------------
+
+Project Description:
+
+- On current Noisy Intermediate-Scale Quantum (NISQ) hardware, standard logical gates suffer from decoherence and depolarizing errors.
+- This project tries to solve the problem of gate infidelity by moving beyond abstract quantum circuits down to the physical pulse level.
+Using the GRAPE (Gradient Ascent Pulse Engineering) algorithm, I designed custom microwave pulses that are specifically optimized to
+survive the unique noise profile of a real IBM Quantum qubit. By integrating realistic quantum noise directly into the optimization loop
+and enforcing physical hardware constraints, I generated custom pulses that I think match or maybe outperform standard Qiskit X and Z gates.
+
+-------------------------------------------------------------------------------------
+
+Objectives:
+
+- Extract real-time physical parameters (T1, T2 times, and gate durations) from an IBM Quantum backend.
+- Implement the GRAPE algorithm to optimize control pulse amplitudes for the easiest single-qubit gates X and Z.
+- Try to add realistic noise (thermal relaxation and depolarization) directly into the optimization cost function.
+- Implement a smoothness penalty to ensure the optimized pulses are physically realizable by an Arbitrary Waveform Generator (AWG).
+- Compare the fidelity of the custom GRAPE pulses turned into operators against standard Qiskit gates, using the AerSimulator
+with a custom noise model.
+
+-------------------------------------------------------------------------------------
+
+Methodology:
+
+- Quantum algorithm used: GRAPE (Gradient Ascent Pulse Engineering) for Quantum Optimal Control (QOC).
+
+Core: qiskit (QuantumCircuit, transpile)
+Quantum Info: qiskit.quantum_info (Operator, DensityMatrix, Kraus, average_gate_fidelity)
+Simulation: qiskit_aer (AerSimulator), qiskit_aer.noise (NoiseModel, thermal_relaxation_error, depolarizing_error)
+IBM Hardware Access: qiskit_ibm_runtime (QiskitRuntimeService)
+Visualization: qiskit.visualization (plot_histogram)
+
+-------------------------------------------------------------------------------------
+
+Simulation or hardware used:
+
+- I extracted real hardware parameters from IBM Quantum and used the AerSimulator to simulate the noisy execution of the circuits.
+
+-------------------------------------------------------------------------------------
+
+Approach and implementation:
+
+- Simulated the time evolution of the qubit step-by-step using Density Matrices.
+- At each time step, applied the unitary evolution operator followed by the quantum noise channel using Kraus operators.
+- Added a smoothness penalty to the cost function to prevent the optimizer from generating mathematically perfect but physically impossible pulses.
+
+-------------------------------------------------------------------------------------
+
+Results:
+
+Simulation Results (1000 shots, Noise Model Applied):
+
+- Standard Qiskit X-gate: {'1': 996, '0': 4} (99.6% success rate)
+- Custom GRAPE X-gate: {'1': 997, '0': 3} (99.7% success rate)
+
+- Standard Qiskit Z-gate: {'1': 993, '0': 7} (99.3% success rate)
+- Custom GRAPE Z-gate: {'1': 1000} (100% success rate)
+
+Observations:
+
+- When GRAPE was run without constraints (zero noise), it produced a highly oscillating, chaotic pulse that achieved theoretical perfection but
+would have been impossible to generate on real hardware. After adding the smoothness penalty, the algorithm found a physically feasible waveform.
+- Fascinatingly, the optimized pulse exhibited a distinct amplitude spike near the end of the gate duration. This proves the algorithm learned to
+actively compensate for T1 relaxation by applying a stronger drive at the very last nanoseconds to ensure the qubit remains in the excited state
+despite environmental decay.
+
+-------------------------------------------------------------------------------------
+
+Conclusion:
+
+I (I think) successfully implemented a noise-aware quantum optimal control pipeline. By integrating Kraus operators into the GRAPE feedback loop,
+the resulting custom pulse matched the performance of IBM's highly calibrated standard gates.
+
+Limitations:
+
+The current implementation uses a single control axis in the Hamiltonian of the drive. Future improvements include extending the pipeline to two control
+axes (X and Y) to optimize non-Clifford gates like Hadamard.
+
+-------------------------------------------------------------------------------------
+
+Project Repository:
+
+-------------------------------------------------------------------------------------
+
+References:
+
+Qiskit Documentation: Pulse-level control and Qiskit Dynamics.
+IBM Quantum Learning: Error Mitigation and Suppression Techniques.
+Khaneja, N., et al. (2005). "Optimal control of coupled spin dynamics: design of NMR pulse sequences by gradient ascent algorithms." Journal of Magnetic Resonance.
+Qiskit Textbook: Decoherence and Density Matrices.
+
+GitHub helpful repository:
+https://github.com/pakistanquantumcommunity/QOCMBP-FlipDNQS.git
